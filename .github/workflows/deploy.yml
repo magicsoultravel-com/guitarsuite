@@ -25,10 +25,12 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm install
+      - run: npm ci
+      - run: npm test
       - run: npm run build
         env:
           GITHUB_PAGES: true
+      - run: npm run check:dist
 
       - uses: actions/upload-pages-artifact@v3
         with:

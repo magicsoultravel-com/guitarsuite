@@ -1,9 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 
-const ROOT = '/home/pb/guitarsuite';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** Runtime-fetched files live under public/ so Vite copies them into dist/. */
+const PUBLIC = path.join(ROOT, 'public');
 const MODE = process.env.SMOKE_MODE || 'default';
 
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
@@ -33,7 +36,7 @@ expose('IntersectionObserver', class { observe() {} unobserve() {} disconnect() 
 
 globalThis.fetch = async (input) => {
   const url = new URL(String(input), 'http://localhost/');
-  const file = path.join(ROOT, decodeURIComponent(url.pathname));
+  const file = path.join(PUBLIC, decodeURIComponent(url.pathname));
   if (!fs.existsSync(file)) return { ok: false, status: 404, json: async () => ({}) };
   const text = fs.readFileSync(file, 'utf8');
   return { ok: true, status: 200, json: async () => JSON.parse(text), text: async () => text };
@@ -410,7 +413,7 @@ if (MODE === 'v2') {
 }
 
 if (MODE === 'url') {
-  const songsDb = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/songs.json'), 'utf8'));
+  const songsDb = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'data/songs.json'), 'utf8'));
   check('?root= wins over the stored session', () => {
     const pressed = [...doc.querySelectorAll('.neck-drawer .neck-root[aria-pressed="true"]')].map((b) => b.dataset.root);
     assert.deepEqual(pressed.sort(), ['E', 'F']);

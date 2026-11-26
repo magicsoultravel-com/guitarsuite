@@ -50,7 +50,7 @@ export function renderNeckSection(hub, notesJson, { onChange } = {}) {
   drawer.className = 'neck-drawer';
   drawer.innerHTML = `
     <button type="button" class="neck-fab" aria-expanded="false" aria-controls="neck-menu" aria-label="Roots, board and app controls" title="Roots &amp; board controls">
-      <img class="neck-fab-logo" src="${asset('assets/logo.svg')}" alt="" width="24" height="24" decoding="async">
+      <img class="neck-fab-logo" src="${asset('img/logo.svg')}" alt="" width="24" height="24" decoding="async">
     </button>
     <div class="neck-menu" id="neck-menu" aria-label="Neck and app controls" hidden>
       <div class="neck-menu-head">

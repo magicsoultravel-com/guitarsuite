@@ -55,7 +55,7 @@ function persistSession() {
 }
 
 try {
-  const rawChords = await fetchJson(asset('assets/chords.json'));
+  const rawChords = await fetchJson(asset('data/chords.json'));
   const chords = enrichChordsJson(rawChords);
 
   const [
@@ -69,12 +69,12 @@ try {
     about,
     galleryManifest,
   ] = await Promise.all([
-    fetchJson(asset('assets/songs.json')),
-    fetchJson(asset('assets/notes.json')),
-    fetchJson(asset('assets/chords-theory.json')),
-    fetchJson(asset('assets/chords-theory-intervals.json')),
-    fetchJson(asset('assets/scales-theory.json')),
-    fetchJson(asset('assets/genre-theory.json')),
+    fetchJson(asset('data/songs.json')),
+    fetchJson(asset('data/notes.json')),
+    fetchJson(asset('data/chords-theory.json')),
+    fetchJson(asset('data/chords-theory-intervals.json')),
+    fetchJson(asset('data/scales-theory.json')),
+    fetchJson(asset('data/genre-theory.json')),
     fetchJson(asset('content/useful-links.json')),
     fetchJson(asset('content/about.json')),
     fetchJson(asset('uploads/gallery/manifest.json')).catch(() => []),

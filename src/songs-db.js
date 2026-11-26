@@ -86,7 +86,7 @@ function renderTable() {
 }
 
 try {
-  songs = await fetchJson(asset('assets/songs.json'));
+  songs = await fetchJson(asset('data/songs.json'));
   sortSongs();
   renderTable();
 } catch (err) {

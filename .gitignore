@@ -1,2 +1,7 @@
 node_modules/
 dist/
+
+# Windows alternate-data-stream junk that follows files copied from a Windows box.
+*:Zone.Identifier
+.DS_Store
+Thumbs.db

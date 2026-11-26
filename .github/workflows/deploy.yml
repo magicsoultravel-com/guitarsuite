@@ -48,3 +48,13 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  # The build can pass while the deployed site is still broken: the JSON was
+  # missing from dist/, and later a legacy Pages build published the branch
+  # instead of the artifact. Only the live URL proves it works.
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/verify-live.mjs

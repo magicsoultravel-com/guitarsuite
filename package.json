@@ -9,6 +9,7 @@
     "test:smoke": "node tests/smoke.mjs",
     "test": "node tests/smoke.mjs && SMOKE_MODE=v2 node tests/smoke.mjs && SMOKE_MODE=url node tests/smoke.mjs",
     "check:dist": "node scripts/check-dist.mjs",
+  "verify:live": "node scripts/verify-live.mjs",
     "lint:dead": "node scripts/check-dead-code.mjs",
     "verify": "npm test && npm run lint:dead && npm run build && npm run check:dist"
   },

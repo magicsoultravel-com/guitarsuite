@@ -7,41 +7,21 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { PAGES, ROOT, runtimePaths } from './runtime-paths.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 /** Same base vite.config.js uses; absolute refs in the built HTML carry it. */
 const BASE = process.env.GITHUB_PAGES ? '/guitarsuite/' : '/';
-const PAGES = ['index.html', 'songs-db.html', 'chords-db.html'];
 
 if (!fs.existsSync(DIST)) {
   console.error('check-dist: dist/ is missing — run `npm run build` first.');
   process.exit(1);
 }
 
-function walk(dir) {
-  const out = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(full));
-    else out.push(full);
-  }
-  return out;
-}
-
-const sources = [...walk(path.join(ROOT, 'src')).filter((f) => f.endsWith('.js')), ...PAGES.map((p) => path.join(ROOT, p))];
-
-/** Every literal `asset('…')` call in the source. */
-const runtimePaths = new Set();
-for (const file of sources) {
-  const text = fs.readFileSync(file, 'utf8');
-  for (const match of text.matchAll(/asset\(\s*'([^']+)'\s*\)/g)) runtimePaths.add(match[1]);
-}
-
+const expected = runtimePaths();
 const failures = [];
 
-for (const runtimePath of runtimePaths) {
+for (const runtimePath of expected) {
   if (!fs.existsSync(path.join(DIST, runtimePath))) {
     failures.push(`runtime asset missing from dist/: ${runtimePath}`);
   }
@@ -68,11 +48,14 @@ for (const page of PAGES) {
     } else {
       resolved = path.resolve(path.dirname(built), ref);
     }
-    if (!fs.existsSync(resolved)) failures.push(`${page} references missing file: ${ref}`);
+    if (!fs.existsSync(resolved)) {
+      const hint = ref.startsWith('/') && BASE === '/' ? ' (was dist/ built with GITHUB_PAGES=true?)' : '';
+      failures.push(`${page} references missing file: ${ref}${hint}`);
+    }
   }
 }
 
-if (runtimePaths.size === 0) failures.push('no asset() calls found — did the source layout change?');
+if (expected.length === 0) failures.push('no asset() calls found — did the source layout change?');
 
 if (failures.length) {
   console.error(`\ncheck-dist: ${failures.length} problem(s)`);
@@ -80,4 +63,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`check-dist: ${runtimePaths.size} runtime path(s) + ${PAGES.length} page(s) verified in dist/`);
+console.log(`check-dist: ${expected.length} runtime path(s) + ${PAGES.length} page(s) verified in dist/`);

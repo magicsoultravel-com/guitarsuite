@@ -435,19 +435,16 @@ header {
 
 footer {
     max-width: none;
+    color: var(--color-muted);
+    padding: var(--space-xs) var(--space-sm);
+    text-align: center;
+    font-size: var(--font-sm);
 }
 
 .main-container {
     max-width: var(--max-width);
     margin: 0 auto;
     padding: 0;
-}
-
-footer {
-    color: var(--color-muted);
-    padding: var(--space-xs) var(--space-sm);
-    text-align: center;
-    font-size: var(--font-sm);
 }
 
 .footer-meta {
@@ -1295,16 +1292,9 @@ th {
 }
 
 .input-bpm {
-    width: 2.6rem;
+    width: 3.2em;
     min-width: 2.6rem;
     height: 18px;
-    padding: 0 2px;
-    font-size: 0.7em;
-    text-align: center;
-}
-
-.input-bpm {
-    width: 3.2em;
     padding: 2px 4px;
     font-size: var(--font-xs);
     text-align: center;
@@ -1601,77 +1591,6 @@ hr {
     border: none;
     border-top: 1px solid var(--color-border);
     margin: var(--space-sm) 0;
-}
-
-/* --- Gallery carousel --- */
-.carousel-container {
-    position: relative;
-    width: 100%;
-    max-width: 480px;
-    margin: var(--space-sm) auto;
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-}
-
-.carousel-track {
-    display: flex;
-    transition: transform 0.4s ease-in-out;
-}
-
-.carousel-slide {
-    min-width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-shrink: 0;
-}
-
-.carousel-slide img {
-    max-width: 100%;
-    height: auto;
-    display: block;
-}
-
-.carousel-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background-color: rgba(0, 0, 0, 0.55);
-    color: #fff;
-    border: none;
-    padding: 4px 8px;
-    cursor: pointer;
-    font-size: 1em;
-    border-radius: 3px;
-    z-index: 10;
-}
-
-.carousel-nav.prev { left: 6px; }
-.carousel-nav.next { right: 6px; }
-
-.carousel-dots {
-    text-align: center;
-    padding: 4px 0;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: rgba(0, 0, 0, 0.35);
-}
-
-.dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin: 0 3px;
-    background-color: #bbb;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.dot.active {
-    background-color: var(--color-accent);
 }
 
 /* --- DB pages scroll area --- */

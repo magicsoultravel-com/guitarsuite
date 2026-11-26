@@ -27,10 +27,13 @@ jobs:
 
       - run: npm ci
       - run: npm test
+      - run: npm run lint:dead
       - run: npm run build
         env:
           GITHUB_PAGES: true
       - run: npm run check:dist
+        env:
+          GITHUB_PAGES: true
 
       - uses: actions/upload-pages-artifact@v3
         with:

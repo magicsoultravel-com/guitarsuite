@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
+/** Same base vite.config.js uses; absolute refs in the built HTML carry it. */
+const BASE = process.env.GITHUB_PAGES ? '/guitarsuite/' : '/';
 const PAGES = ['index.html', 'songs-db.html', 'chords-db.html'];
 
 if (!fs.existsSync(DIST)) {
@@ -54,9 +56,18 @@ for (const page of PAGES) {
   }
   const html = fs.readFileSync(built, 'utf8');
   for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-    const ref = match[1];
-    if (/^(?:https?:|data:|#|\/\/)/.test(ref)) continue;
-    const resolved = path.resolve(path.dirname(built), ref.split('?')[0].split('#')[0]);
+    const ref = match[1].split('?')[0].split('#')[0];
+    if (/^(?:https?:|data:|mailto:|#|\/\/)/.test(ref) || ref === '') continue;
+    let resolved;
+    if (ref.startsWith('/')) {
+      if (BASE !== '/' && !ref.startsWith(BASE)) {
+        failures.push(`${page} references ${ref}, which is outside the deploy base ${BASE}`);
+        continue;
+      }
+      resolved = path.join(DIST, ref.slice(BASE.length));
+    } else {
+      resolved = path.resolve(path.dirname(built), ref);
+    }
     if (!fs.existsSync(resolved)) failures.push(`${page} references missing file: ${ref}`);
   }
 }

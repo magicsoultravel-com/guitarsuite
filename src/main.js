@@ -1,13 +1,13 @@
 /**
- * Shell strategy (pre-evolution): thin adapter over hub.
- * Keep fretboardHub + music domain as the stable core; treat the module-dock
- * chrome as temporary. Hygienize session/wiring here; do not expand MODULE_ORDER
- * or build a plugin registry until a new chrome lands.
+ * Shell: a single column of collapsible sections. The neck section (roots +
+ * horizontal fretboard + selection bar) leads the stack.
+ * The fretboard hub and music domain stay the stable core; the stack is chrome.
  */
 import { enrichChordsJson } from './chordVoicings.js';
 import { fetchJson } from './utils.js';
 import { asset } from './paths.js';
-import { buildContentSections, renderModuleDock } from './sections/moduleDock.js';
+import { buildContentSections, renderSectionStack } from './sections/moduleDock.js';
+import { renderNeckSection } from './sections/neckSection.js';
 import { renderChordsTheory } from './sections/chordsTheory.js';
 import { renderScalesTheory } from './sections/scalesTheory.js';
 import { renderScaleProgressions } from './sections/scaleProgressions.js';
@@ -17,7 +17,7 @@ import { renderAbout } from './sections/about.js';
 import { renderGallery } from './sections/gallery.js';
 import { renderSelectionFooter } from './sections/selectionFooter.js';
 import { createFretboardHub } from './fretboardHub.js';
-import { applyModulesState, collectDockOrders, collectModulesState } from './dockModule.js';
+import { initSectionStack, getLayoutState, applyLayoutState, migrateV2Layout } from './sectionStack.js';
 import {
   initSessionPersistence,
   restoreSession,
@@ -25,7 +25,6 @@ import {
   touchSession,
   isRestoring,
 } from './sessionState.js';
-import { getUserZoom, initWorkspace } from './workspaceLayout.js';
 import { APP_VERSION } from './version.js';
 import {
   initFretboardInteractive,
@@ -39,7 +38,7 @@ import { initTheme } from './theme.js';
 
 initTheme();
 
-const footerEl = document.getElementById('site-footer');
+const appEl = document.getElementById('app');
 
 const params = new URLSearchParams(location.search);
 const hasSongParam = params.has('songIndex');
@@ -47,6 +46,13 @@ const hasRootParam = params.has('root');
 let songIndex = parseInt(params.get('songIndex') || '0', 10);
 const rootParam = hasRootParam ? (params.get('root') || '') : '';
 const initialRoots = rootParam.split(',').map((r) => r.trim()).filter(Boolean);
+
+/** @type {{ getState: () => object, applyState: (s: object) => void, footerEl: HTMLElement } | null} */
+let neck = null;
+
+function persistSession() {
+  touchSession(getLayoutState(), neck ? neck.getState() : null);
+}
 
 try {
   const rawChords = await fetchJson(asset('assets/chords.json'));
@@ -80,6 +86,10 @@ try {
   }
   hub.setChordContext({ chordsJson: chords, notesJson: notes, chordsTheory });
 
+  neck = renderNeckSection(hub, notes, { onChange: persistSession });
+
+  initSectionStack(appEl, { onChange: persistSession });
+
   const contentSections = buildContentSections({
     songs,
     songIndex,
@@ -94,16 +104,14 @@ try {
     gallerySection: renderGallery(galleryManifest),
   });
 
-  const moduleDock = renderModuleDock(hub, songs, chords, notes, songIndex, contentSections, {
+  const sectionStack = renderSectionStack(hub, songs, chords, notes, songIndex, contentSections, {
     scales,
     chordsTheory,
     curatedKeys: new Set(Object.keys(rawChords)),
     onSongChange: (index) => {
       songIndex = index;
       mountChordsAndNotes(songs[index] ?? null);
-      if (!isRestoring()) {
-        touchSession(collectModulesState(), getUserZoom(), collectDockOrders());
-      }
+      if (!isRestoring()) persistSession();
     },
   });
 
@@ -111,13 +119,13 @@ try {
 
   function mountChordsAndNotes(song) {
     unwireChordsNotes();
-    moduleDock.updateChordsNotes(song, chords, notes);
+    sectionStack.updateChordsNotes(song, chords, notes);
     unwireChordsNotes = wireChordNoteTables(hub, chords, notes, chordsTheory) || (() => {});
   }
 
   setMusicalCollector(() => ({
     roots: hub.getRoots(),
-    songIndex: moduleDock.getSongIndex(),
+    songIndex: sectionStack.getSongIndex(),
     manualNotes: hub.getManualNotes(),
   }));
 
@@ -126,7 +134,7 @@ try {
     scalesJson: scales,
     chordsTheory,
     notesJson: notes,
-  }, footerEl);
+  }, neck.footerEl);
 
   const tagline = document.getElementById('site-tagline');
   if (tagline) {
@@ -136,8 +144,7 @@ try {
     tagline.textContent = `${APP_VERSION} · ${songCount.toLocaleString()} songs · ${scaleCount.toLocaleString()} scales · ${chordCount.toLocaleString()} chords · © ${new Date().getFullYear()} minimal website design inc.`;
   }
 
-  initWorkspace();
-  mountChordsAndNotes(moduleDock.currentSong);
+  mountChordsAndNotes(sectionStack.currentSong);
 
   initFretboardInteractive(hub, notes, chords);
 
@@ -146,26 +153,34 @@ try {
   wireScaleProgressions(hub, scales, document.getElementById('scale-progressions-section'));
   wireGenreTheory(hub, scales, genres, document.getElementById('genre-theory-section'));
 
-  restoreSession(applyModulesState, (musical) => {
-    if (!hasRootParam && Array.isArray(musical.roots)) {
-      hub.setRoots(musical.roots);
-    }
-    if (!hasSongParam && Number.isInteger(musical.songIndex) && musical.songIndex >= 0) {
-      songIndex = musical.songIndex;
-      moduleDock.setSongIndex(musical.songIndex);
-    }
-    if (Array.isArray(musical.manualNotes) && musical.manualNotes.length) {
-      hub.setManualNotes(musical.manualNotes);
-    }
-  });
-  initSessionPersistence(collectModulesState, getUserZoom, collectDockOrders);
+  restoreSession(
+    (layout, railState, raw) => {
+      applyLayoutState(layout || migrateV2Layout(raw));
+      if (neck) neck.applyState(railState || null);
+    },
+    (musical) => {
+      if (!hasRootParam && Array.isArray(musical.roots)) {
+        hub.setRoots(musical.roots);
+      }
+      if (!hasSongParam && Number.isInteger(musical.songIndex) && musical.songIndex >= 0) {
+        songIndex = musical.songIndex;
+        sectionStack.setSongIndex(musical.songIndex);
+      }
+      if (Array.isArray(musical.manualNotes) && musical.manualNotes.length) {
+        hub.setManualNotes(musical.manualNotes);
+      }
+    },
+  );
+
+  initSessionPersistence(persistSession);
 
   hub.subscribe(() => {
-    if (!isRestoring()) {
-      touchSession(collectModulesState(), getUserZoom(), collectDockOrders());
-    }
+    if (!isRestoring()) persistSession();
   });
 } catch (err) {
-  document.getElementById('app').innerHTML = `<div class="section"><h2>Error</h2><p>${err.message}</p></div>`;
+  appEl.innerHTML = `<div class="section"><h2>Error</h2><p>${err.message}</p></div>`;
   console.error(err);
 }
+
+// Last line: the index.html probe waits for this flag instead of a fixed timeout.
+document.documentElement.dataset.appReady = '1';

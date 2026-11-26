@@ -3,7 +3,7 @@ import { getAudioContext, playPitch, playStandardString, STANDARD_TUNING } from 
 import { playMetronomeClick } from '../instruments.js';
 import { playNote, playChordByName, GUITAR_OCTAVE } from '../playback.js';
 import { createTransport } from '../beatScheduler.js';
-import { ensureDockChrome, wireDockBarToggle, wireDockExpand } from '../dockModule.js';
+import { registerSection } from '../sectionStack.js';
 
 const MAX_TRACKS = 4;
 const LOOPER_NOTE_OCTAVE = GUITAR_OCTAVE - 1;
@@ -107,9 +107,9 @@ export function renderToolsDock({ chordsJson = {}, notesJson = {}, curatedKeys =
     </div>
   `;
 
-  ensureDockChrome(el, 'tools', 'tools');
+  registerSection(el, 'tools');
 
-  const barLabel = el.querySelector('.dock-module-label');
+  const barSub = el.querySelector('.dock-module-sub');
   const tempoInput = el.querySelector('#tempo');
   const timeSignatureSelect = el.querySelector('#time-signature');
   const metronomeStart = el.querySelector('#start-metronome');
@@ -140,8 +140,8 @@ export function renderToolsDock({ chordsJson = {}, notesJson = {}, curatedKeys =
   }
 
   function updateSummary() {
-    if (!barLabel) return;
-    barLabel.textContent = `tools · ${tempoInput.value} bpm · ${timeSignatureSelect.value}`;
+    if (!barSub) return;
+    barSub.textContent = `${tempoInput.value} bpm · ${timeSignatureSelect.value}`;
   }
 
   function slotOptionsHtml(value) {
@@ -327,13 +327,6 @@ export function renderToolsDock({ chordsJson = {}, notesJson = {}, curatedKeys =
     e.stopPropagation();
     playStandardString(parseInt(el.querySelector('#tuner-string').value, 10));
   });
-
-  const { setExpanded } = wireDockExpand(el, {
-    bodyClass: 'tools-expanded',
-    moduleId: 'tools',
-  });
-
-  wireDockBarToggle(el, setExpanded);
 
   updateTimeSignature();
   rebuildLooperSlots();

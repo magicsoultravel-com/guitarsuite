@@ -2,7 +2,7 @@ import { formatRootsDisplay, getDisplayRoot } from './displayRoot.js';
 import { normalizePitch, getChordNotes, getScaleNotes, getTheoryNotes, getDiatonicTriads, resolveProgressionChords, numeralsToPattern } from './music.js';
 import { getShapeFrets, pickChord } from './chordResolve.js';
 import { createChordChip, getChordContext, makePlayFns, mountChordHeaderChips } from './chordChip.js';
-import { syncChipLayers } from './dockModule.js';
+import { syncChipLayers } from './sectionStack.js';
 import {
   playFretNote,
   playScaleByName,

@@ -5,9 +5,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:smoke": "node tests/smoke.mjs",
+    "test": "node tests/smoke.mjs && SMOKE_MODE=v2 node tests/smoke.mjs && SMOKE_MODE=url node tests/smoke.mjs"
   },
   "devDependencies": {
+    "jsdom": "^31.0.1",
     "vite": "^6.3.5"
   }
 }

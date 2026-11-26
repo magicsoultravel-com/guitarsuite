@@ -6,11 +6,11 @@ export function renderChordsAndNotes(currentSong, chordsJson, notesJson) {
     const msg = currentSong
       ? 'Current song has no chords defined.'
       : 'No song selected.';
-    return createSection('chords & notes', `<p>${msg}</p>`, 'chords-notes-section');
+    return createSection('song playing', `<p>${msg}</p>`, 'chords-notes-section');
   }
 
   if (!chordsJson || !notesJson) {
-    return createSection('chords & notes', '<p>Cannot display chords and notes — data files missing.</p>', 'chords-notes-section');
+    return createSection('song playing', '<p>Cannot display chords and notes — data files missing.</p>', 'chords-notes-section');
   }
 
   const uniqueChords = [...new Set(currentSong.chords.split(' ').filter(Boolean))];
@@ -24,7 +24,7 @@ export function renderChordsAndNotes(currentSong, chordsJson, notesJson) {
     return sortNotesByMusicalOrder(getChordNotes(variant, notesJson));
   }, { tableClass: 'notes-table', chordHeaders: true });
 
-  return createSection('chords & notes', `
+  return createSection('song playing', `
     <div class="chords-notes-split">
       <div class="chords-notes-col">
         <h3 class="split-label">Chords</h3>

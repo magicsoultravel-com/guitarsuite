@@ -10,7 +10,6 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         songsDb: resolve(__dirname, 'songs-db.html'),
         chordsDb: resolve(__dirname, 'chords-db.html'),
-        magicbeatz: resolve(__dirname, 'magicbeatz/index.html'),
       },
     },
   },

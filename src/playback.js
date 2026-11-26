@@ -11,7 +11,6 @@ import {
 } from './music.js';
 
 const SOUND_KEY = 'guitarsuite-sound-enabled';
-const FOCUS_KEY = 'guitarsuite-focus-modules';
 
 /** Comfortable chord playback register (E3–G5). */
 export const GUITAR_OCTAVE = 4;
@@ -22,7 +21,6 @@ const PLAY_MAX_MIDI = 79;
 const STRING_OCTAVES = { E: 2, A: 2, D: 3, G: 3, B: 3, e: 4 };
 
 let soundEnabled = loadBool(SOUND_KEY, true);
-let focusModules = loadBool(FOCUS_KEY, false);
 let sequenceId = 0;
 const soundListeners = new Set();
 
@@ -119,20 +117,6 @@ export function setSoundEnabled(on) {
 export function subscribeSound(fn) {
   soundListeners.add(fn);
   return () => soundListeners.delete(fn);
-}
-
-export function isFocusModules() {
-  return focusModules;
-}
-
-export function setFocusModules(on) {
-  focusModules = !!on;
-  document.body.classList.toggle('focus-modules', focusModules);
-  saveBool(FOCUS_KEY, focusModules);
-}
-
-export function initPlayback() {
-  document.body.classList.toggle('focus-modules', focusModules);
 }
 
 export function playNote(pitch, octave = GUITAR_OCTAVE, when) {

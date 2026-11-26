@@ -30,12 +30,10 @@
     --layer-bg-2: rgba(111, 207, 102, 0.76);
     --layer-bg-3: rgba(110, 179, 242, 0.76);
     --dock-bar-h: 44px;
-    --dock-width: 208px;
-    --footer-stack-h: 62px;
+    --footer-stack-h: 30px;
     --btn-sm: 22px;
     --btn-md: 28px;
-    --content-inset-x: calc(var(--dock-width) + var(--space-sm) * 2);
-    --workspace-grid: 32px;
+    --content-inset-x: var(--space-sm);
 }
 
 [data-theme="light"] {
@@ -210,16 +208,18 @@ html {
 }
 
 /* --- Page layout --- */
+/* The layout column is the scroll container: html/body stay clamped to the
+   viewport, so the brand + credit can float over a scrolled stack. */
 .site-layout {
     display: block;
     position: relative;
-}
-
-body.has-module-dock .site-layout {
-    padding: 3.25rem var(--space-sm) calc(var(--footer-stack-h) + var(--space-sm) * 2) var(--content-inset-x);
-    min-height: 100vh;
-    overflow-y: auto;
+    height: 100%;
     box-sizing: border-box;
+    padding: 3.25rem var(--space-sm) calc(var(--footer-stack-h) + var(--space-md));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-gutter: stable;
 }
 
 .main-column {
@@ -227,11 +227,6 @@ body.has-module-dock .site-layout {
     min-width: 0;
     max-width: var(--max-width);
     margin: 0 auto;
-}
-
-body.has-module-dock #app {
-    position: relative;
-    z-index: 1;
 }
 
 .icon-btn {
@@ -246,42 +241,6 @@ body.has-module-dock #app {
     color: var(--color-accent);
     cursor: pointer;
     line-height: 1;
-}
-
-body.has-module-dock {
-    padding-left: 0;
-}
-
-body.has-selection-footer {
-    padding-bottom: 0;
-}
-
-.viewport-root {
-    transform-origin: top left;
-    transition: transform 0.22s ease-out;
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-}
-
-.viewport-root.is-ui-dragging {
-    transition: none;
-}
-
-body.focus-modules .site-layout {
-    visibility: hidden;
-    pointer-events: none;
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-}
-
-body.focus-modules .site-brand,
-body.focus-modules .site-footer-stack {
-    visibility: visible;
-    pointer-events: auto;
 }
 
 .fb-note-cell {
@@ -331,9 +290,7 @@ body.focus-modules .site-footer-stack {
 }
 
 .fretboard-vertical .fret-head,
-.fretboard-vertical .string-head,
-.fretboard-horizontal .fret-head,
-.fretboard-horizontal .string-head {
+.fretboard-horizontal .fret-head {
     font-size: 0.58rem;
     font-weight: 600;
     padding: 1px 2px;
@@ -346,14 +303,6 @@ body.focus-modules .site-footer-stack {
 }
 
 .fretboard-vertical .fret-head {
-    width: 1.5em;
-}
-
-.fretboard-vertical .string-head {
-    width: 1.35em;
-}
-
-.fretboard-horizontal .string-head {
     width: 1.5em;
 }
 
@@ -380,11 +329,6 @@ body.focus-modules .site-footer-stack {
 .fretboard-vertical tr[data-fret="0"] td.fb-cell,
 .fretboard-horizontal td.fb-cell[data-fret="0"] {
     background: rgba(255, 255, 255, 0.04);
-}
-
-.fretboard-drawer-board .fretboard-vertical-wrap,
-.fretboard-drawer-board .fretboard-horizontal-wrap {
-    margin-bottom: var(--space-xs);
 }
 
 .main-column .section {
@@ -440,6 +384,9 @@ h1 {
     line-height: 1.2;
     text-align: center;
     white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .site-footer-stack {
@@ -543,28 +490,6 @@ footer {
     font-size: var(--font-sm);
 }
 
-#site-footer {
-    position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    flex-wrap: nowrap;
-    margin: 0;
-    max-width: none;
-    min-height: 36px;
-    background: var(--color-bg-panel);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35);
-}
-
-body.has-module-dock .site-footer-stack {
-    left: var(--content-inset-x);
-}
-
 .footer-meta {
     flex-shrink: 0;
     font-size: var(--font-xs);
@@ -664,42 +589,11 @@ body.has-module-dock .site-footer-stack {
     color: var(--color-muted);
 }
 
-.footer-toolbar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    flex-shrink: 0;
-    padding-right: var(--space-sm);
-    margin-right: var(--space-xs);
-    border-right: 1px solid var(--color-border);
-}
-
-.footer-layout-actions {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex-shrink: 0;
-}
-
-.footer-layout-actions .dock-nav-btn {
-    min-width: 26px;
-    font-size: 1em;
-    font-weight: 600;
-    line-height: 1;
-}
-
-.footer-selection-actions {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    flex-shrink: 0;
-}
-
-.footer-selection-actions .dock-nav-btn.is-off {
+.dock-nav-btn.is-off {
     opacity: 0.45;
 }
 
-.footer-selection-actions .dock-nav-btn.is-active {
+.dock-nav-btn.is-active {
     color: var(--color-accent);
 }
 
@@ -1113,10 +1007,6 @@ th {
     box-shadow: inset 0 -2px 0 var(--color-accent-strong);
 }
 
-.dock-module--root .dock-module-label {
-    display: none;
-}
-
 .dock-module-bar--root {
     display: flex;
     align-items: center;
@@ -1143,53 +1033,6 @@ th {
     background: var(--color-highlight-bg);
 }
 
-/* --- Module dock: single left sidebar + workspace canvas --- */
-.module-dock {
-    --dock-width: 208px;
-    position: absolute;
-    left: var(--space-sm);
-    top: var(--space-sm);
-    bottom: var(--space-sm);
-    z-index: 100;
-    width: var(--dock-width);
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: thin;
-}
-
-body.has-selection-footer .module-dock {
-    bottom: calc(var(--footer-stack-h) + var(--space-sm) * 2);
-}
-
-#workspace-scroll {
-    position: absolute;
-    left: var(--content-inset-x);
-    top: 3.25rem;
-    right: var(--space-sm);
-    bottom: calc(var(--footer-stack-h) + var(--space-sm) * 2);
-    overflow: auto;
-    z-index: 90;
-    scrollbar-width: thin;
-    pointer-events: auto;
-}
-
-#module-canvas {
-    position: relative;
-    min-width: 100%;
-    min-height: 100%;
-    pointer-events: none;
-    background-color: transparent;
-    background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: var(--workspace-grid) var(--workspace-grid);
-    background-position: 0 0;
-}
-
 .dock-module {
     background: var(--color-bg-panel);
     border: 1px solid var(--color-border);
@@ -1200,202 +1043,8 @@ body.has-selection-footer .module-dock {
     min-width: 0;
 }
 
-.module-dock .dock-module:not(.is-floating) .dock-module-panel {
-    display: none !important;
-}
-
-#module-canvas .dock-module.is-floating {
-    position: absolute;
-    z-index: 1;
-    margin: 0;
-    flex-shrink: 0;
-    min-width: 120px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    pointer-events: auto;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-    will-change: auto;
-}
-
-#module-canvas .dock-module.is-floating.is-dragging-float {
-    transition: none;
-    z-index: 1500;
-    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.62);
-    opacity: 0.98;
-    will-change: left, top;
-    transform: translateZ(0);
-}
-
-#module-canvas .dock-module.is-floating.is-settling {
-    transition:
-        left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.24s ease-out;
-}
-
-#module-canvas .dock-module.is-floating.is-redocking {
-    opacity: 0.72;
-}
-
-#module-canvas .dock-module.is-floating.is-expanding {
-    transition:
-        width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-        height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.module-dock {
-    pointer-events: auto;
-    transition: box-shadow 0.2s ease, background-color 0.2s ease;
-}
-
-.module-dock.is-drop-target {
-    box-shadow: inset 0 0 0 1px var(--layer-color-1);
-    background-color: rgba(228, 184, 74, 0.06);
-}
-
-.module-dock .dock-module:not(.is-floating) {
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-}
-
-.module-dock .dock-module.is-dock-settling {
-    z-index: 2;
-}
-
-.module-dock .dock-module.is-dock-reordering {
-    position: relative;
-    z-index: 12;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
-}
-
-#module-canvas .dock-module.is-floating.is-resizing {
-    transition: none;
-}
-
-#module-canvas .dock-module.is-floating.is-resizing .dock-module-panel {
-    overflow: hidden;
-    pointer-events: none;
-}
-
-#module-canvas .dock-module.is-floating .dock-module-panel {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-x: auto;
-    overflow-y: auto;
-    max-height: none;
-    padding: 4px 6px;
-}
-
 .dock-module-bar.is-dragging {
     cursor: grabbing;
-}
-
-#module-canvas .dock-module.is-floating .dock-module-bar {
-    overflow: visible;
-}
-
-/* Pin = sidebar↔canvas; chevron = tile↔expanded (canvas only); orient = fretboard flip; drag handle always visible */
-.dock-module--expandable .dock-module-pin,
-.dock-module--expandable .dock-module-chevron,
-.dock-module--expandable .dock-module-orient {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity 0.12s ease, visibility 0.12s;
-}
-
-.dock-module--expandable:not(.is-floating) .dock-module-chevron,
-.dock-module--expandable:not(.is-floating) .dock-module-orient {
-    display: none;
-}
-
-.dock-module--expandable .dock-drag-handle,
-.dock-module--draggable .dock-drag-handle {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition: opacity 0.12s ease, color 0.12s ease, background 0.12s ease;
-}
-
-.dock-module--expandable .dock-module-bar:hover .dock-module-pin,
-.dock-module--expandable .dock-module-bar:focus-within .dock-module-pin,
-.dock-module--expandable.is-floating .dock-module-bar:hover .dock-module-chevron,
-.dock-module--expandable.is-floating .dock-module-bar:focus-within .dock-module-chevron,
-.dock-module--expandable.is-floating .dock-module-bar:hover .dock-module-orient,
-.dock-module--expandable.is-floating .dock-module-bar:focus-within .dock-module-orient,
-.dock-module--expandable .dock-module-bar.is-dragging .dock-module-pin,
-.dock-module--expandable.is-floating .dock-module-bar.is-dragging .dock-module-chevron,
-.dock-module--expandable.is-floating .dock-module-bar.is-dragging .dock-module-orient,
-.dock-drag-handle.is-dragging {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-}
-
-.dock-module--expandable.is-floating .dock-module-pin,
-.dock-module--expandable.is-floating .dock-module-chevron,
-.dock-module--expandable.is-floating .dock-module-orient {
-    display: inline-flex;
-}
-
-#module-canvas .dock-module.is-floating:not(.is-expanded) {
-    min-height: var(--dock-bar-h);
-    height: auto;
-}
-
-#module-canvas .dock-module.is-floating:not(.is-expanded) .dock-module-panel {
-    display: none !important;
-}
-
-#module-canvas .dock-module.is-float-preview {
-    min-height: 0;
-    height: auto;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-    opacity: 0.92;
-}
-
-#module-canvas .dock-module.is-float-preview .dock-module-panel {
-    display: none !important;
-}
-
-.dock-resize-edge {
-    position: absolute;
-    z-index: 4;
-}
-
-.dock-resize-edge--e {
-    top: 0;
-    right: 0;
-    bottom: 14px;
-    width: 6px;
-    cursor: ew-resize;
-}
-
-.dock-resize-edge--s {
-    left: 0;
-    right: 14px;
-    bottom: 0;
-    height: 6px;
-    cursor: ns-resize;
-}
-
-.dock-resize-edge--se {
-    right: 0;
-    bottom: 0;
-    width: 14px;
-    height: 14px;
-    cursor: nwse-resize;
-    z-index: 6;
-}
-
-#module-canvas .dock-module.is-floating:hover .dock-resize-edge--e,
-#module-canvas .dock-module.is-floating.is-resizing .dock-resize-edge--e {
-    box-shadow: inset -1px 0 0 var(--color-accent-dim);
-}
-
-#module-canvas .dock-module.is-floating.is-expanded:hover .dock-resize-edge--s,
-#module-canvas .dock-module.is-floating.is-expanded.is-resizing .dock-resize-edge--s {
-    box-shadow: inset 0 -1px 0 var(--color-accent-dim);
 }
 
 .dock-module-bar {
@@ -1417,72 +1066,12 @@ body.has-selection-footer .module-dock {
     cursor: grab;
 }
 
-.dock-drag-handle {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--btn-sm);
-    min-width: var(--btn-sm);
-    height: calc(var(--dock-bar-h) - 8px);
-    padding: 0;
-    margin: 0;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    background: transparent;
-    color: var(--color-muted);
-    font-size: 0.85em;
-    line-height: 1;
-    cursor: grab;
-    touch-action: none;
-    position: relative;
-    z-index: 3;
-}
-
-.dock-drag-handle:hover {
-    color: var(--color-accent);
-    border-color: var(--color-border);
-    background: var(--color-highlight-bg);
-}
-
-.dock-drag-handle.is-dragging {
-    cursor: grabbing;
-    color: var(--color-accent-strong);
-}
-
 .dock-module-label {
     flex-shrink: 0;
     font-size: var(--font-xs);
     font-weight: 600;
     color: var(--color-accent-strong);
     letter-spacing: 0.02em;
-}
-
-.dock-module-controls {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-}
-
-.dock-module-controls .root-row {
-    margin-bottom: 0;
-}
-
-.dock-module-main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
-    padding: 4px 6px;
-    background: transparent;
-    border: none;
-    color: inherit;
-    cursor: pointer;
-    text-align: left;
-    margin: 0;
 }
 
 .dock-module-title {
@@ -1511,25 +1100,6 @@ body.has-selection-footer .module-dock {
     flex: 1;
 }
 
-.dock-module-main .dock-module-sub {
-    flex: unset;
-    width: 100%;
-}
-
-.dock-module-strip {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    gap: 3px;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding: 2px 0;
-}
-
-.dock-module-strip::-webkit-scrollbar {
-    height: 3px;
-}
-
 .dock-module-chevron,
 .dock-module-pin,
 .dock-module-orient {
@@ -1548,14 +1118,6 @@ body.has-selection-footer .module-dock {
     cursor: pointer;
 }
 
-.dock-module-pin {
-    font-size: 0.75em;
-}
-
-.dock-module-orient {
-    font-size: 0.85em;
-}
-
 .dock-module-pin:hover,
 .dock-module-chevron:hover,
 .dock-module-orient:hover {
@@ -1567,16 +1129,6 @@ body.has-selection-footer .module-dock {
     padding: 4px 6px;
     overflow-x: auto;
     overflow-y: visible;
-}
-
-.fretboard-drawer-inner {
-    overflow-x: auto;
-    overflow-y: visible;
-}
-
-.fretboard-drawer-board .fretboard-vertical-wrap,
-.fretboard-drawer-board .fretboard-horizontal-wrap {
-    margin-bottom: 0;
 }
 
 .chord-picker-summary,
@@ -1632,14 +1184,6 @@ body.has-selection-footer .module-dock {
     text-overflow: ellipsis;
 }
 
-.dock-module-bar--now-playing .dock-module-main {
-    flex: 1;
-    min-width: 0;
-    padding: 2px 4px;
-    gap: 0;
-    justify-content: center;
-}
-
 .dock-module-bar--now-playing .dock-module-title {
     display: block;
     font-size: 0.8em;
@@ -1671,14 +1215,6 @@ body.has-selection-footer .module-dock {
     align-content: center;
     height: 100%;
     overflow: hidden;
-}
-
-.dock-module--root .root-chip {
-    min-width: 0;
-    text-align: center;
-    padding: 1px 2px;
-    font-size: 0.68em;
-    line-height: 1.2;
 }
 
 .dock-module-bar--now-playing {
@@ -1739,28 +1275,6 @@ body.has-selection-footer .module-dock {
     align-items: center;
     gap: var(--space-xs);
     width: 100%;
-}
-
-#module-canvas .dock-module--tools.is-floating.is-expanded {
-    min-width: 300px;
-}
-
-#module-canvas .dock-module--tools.is-floating.is-expanded .tools-panel {
-    padding: var(--space-sm) var(--space-md);
-}
-
-#module-canvas .dock-module--tools.is-floating.is-expanded .tools-stack {
-    min-width: 268px;
-    max-width: 360px;
-}
-
-#module-canvas .dock-module--tools.is-floating.is-expanded .tools-block--looper {
-    min-width: 0;
-}
-
-#module-canvas .dock-module--tools.is-floating.is-expanded .looper-slot {
-    height: 22px;
-    font-size: 0.68em;
 }
 
 .tools-panel .tools-btn {
@@ -2387,23 +1901,6 @@ body.has-selection-footer .module-dock {
     background: #444;
 }
 
-#module-canvas .dock-module--magic-beatz.is-floating.is-expanded {
-    min-width: 420px;
-    max-width: min(960px, 96vw);
-}
-
-#module-canvas .dock-module--magic-beatz.is-floating.is-expanded .magic-beatz-panel {
-    padding: var(--space-sm) var(--space-md);
-}
-
-#module-canvas .dock-module--magic-beatz.is-floating.is-expanded .mb-cells {
-    min-width: calc(var(--mb-steps) * 14px);
-}
-
-#module-canvas .dock-module--magic-beatz.is-floating.is-expanded .mb-keyboard {
-    height: 88px;
-}
-
 .input-bpm {
     width: 3.2em;
     padding: 2px 4px;
@@ -2592,21 +2089,6 @@ body.has-selection-footer .module-dock {
     margin: 0 6px;
 }
 
-.fretboard-drawer .fretboard-source,
-.fretboard-drawer #fret-notation-display,
-.fretboard-drawer #related-chords-display {
-    font-size: var(--font-xs);
-    color: var(--color-muted);
-}
-
-.fretboard-drawer #fret-notation-display {
-    white-space: pre-wrap;
-}
-
-.fretboard-drawer #related-chords-display {
-    margin-top: var(--space-xs);
-}
-
 .chords-notes-split {
     display: flex;
     flex-direction: column;
@@ -2734,31 +2216,6 @@ body.has-selection-footer .module-dock {
     font-size: var(--font-xs);
     color: var(--color-muted);
     margin-left: calc(7em + var(--space-sm));
-}
-
-@media (max-width: 640px) {
-    body.has-module-dock {
-        padding-left: var(--space-sm);
-    }
-
-    body.has-module-dock .site-footer-stack,
-    body.has-module-dock .site-brand {
-        left: var(--space-sm);
-    }
-
-    body.has-module-dock .site-layout {
-        padding-left: var(--space-sm);
-    }
-
-    .module-dock {
-        width: min(200px, 72vw);
-        --dock-width: min(200px, 72vw);
-    }
-
-    #workspace-scroll {
-        left: var(--space-sm);
-        top: 3rem;
-    }
 }
 
 .now-playing-empty {
@@ -3006,4 +2463,741 @@ hr {
 .block-settings-theme-label {
     font-size: var(--font-sm);
     line-height: 1.2;
+}
+
+/* ============================================================
+   Neck section + section stack (replaces module dock / rail)
+   ============================================================ */
+
+:root {
+    --fb-head-h: 18px;
+    --fb-row-h: 30px;
+}
+
+/* --- neck section: board + selection bar + floating root menu --- */
+
+.neck-section .dock-module-panel,
+.sect.neck-section .dock-module-panel {
+    padding: 8px 10px 6px;
+    overflow-x: visible;
+}
+
+.neck-board {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}
+
+/* --- selection bar docked under the board --- */
+
+.neck-footer {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--color-border);
+}
+
+.neck-footer .footer-selection {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    overflow: visible;
+}
+
+/* --- fretboard art: rosewood board, wires, nut, binding, inlays --- */
+
+/* One stacking context for the whole board, so the layers below can never
+   paint outside it: wood 0 -> inlay dots 1 -> notes 2 -> binding rails 3. */
+.fb-wood .fretboard-table-wrap {
+    position: relative;
+    isolation: isolate;
+}
+
+/* Wood sits on its own layer: the inlay dots paint over it and the notes over
+   them, so a dot never hides a note. */
+.fb-wood .fb-board-wood {
+    position: absolute;
+    inset: var(--fb-head-h) 0 0 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #3a2417;
+    background-image:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.055) 0 2px, transparent 2px 13px),
+        linear-gradient(180deg, #4d3020 0%, #3d2517 24%, #472b1b 54%, #392314 80%, #2c1a0f 100%);
+}
+
+.fb-wood .fb-board-wood[hidden] {
+    display: none;
+}
+
+.fb-wood .fretboard-horizontal-wrap {
+    min-width: 520px;
+}
+
+.fb-wood .fretboard-horizontal th,
+.fb-wood .fretboard-vertical th {
+    background: transparent;
+    border: 0;
+    color: var(--color-muted);
+    font-weight: 600;
+}
+
+.fb-wood .fretboard-horizontal thead th {
+    height: var(--fb-head-h);
+}
+
+/* Fret numbers along the top: tiny and quiet, a shade brighter on the frets
+   that carry an inlay dot. With table-layout:fixed and no label column the
+   frets share the width equally, which is what the inlay calc() assumes. */
+.fb-wood .fretboard-horizontal thead th.fret-head {
+    width: auto;
+    color: rgba(233, 221, 193, 0.34);
+    font-size: 0.5rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.fb-wood .fretboard-horizontal thead th.fret-head.is-inlay {
+    color: rgba(233, 221, 193, 0.6);
+}
+
+/* The table paints above the wood and the inlay dots, in both orientations,
+   so no background ever covers a note. Its cells stay transparent. */
+.fb-wood .fretboard-table-wrap > table {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+}
+
+/* Padding is kept off the generic #fretboard-table rule without out-ranking the
+   layer/highlight colours, which sit on #fretboard-table td.fb-cell.* */
+#fretboard-table.fretboard-horizontal thead th {
+    padding: 0 2px;
+}
+
+#fretboard-table.fretboard-horizontal td.fb-cell {
+    padding: 0;
+}
+
+#fretboard-table.fretboard-vertical th {
+    padding: 1px 2px;
+}
+
+.fb-wood .fretboard-horizontal td.fb-cell {
+    height: var(--fb-row-h);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid rgba(208, 216, 228, 0.32);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+    color: rgba(243, 236, 220, 0.8);
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    /* keeps the note readable where an inlay dot runs behind it */
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.85), 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+
+/* string gauge: the shade under each row thickens from high e to low E */
+.fb-wood .fretboard-horizontal tr[data-string="e"] td.fb-cell {
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+.fb-wood .fretboard-horizontal tr[data-string="B"] td.fb-cell {
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+.fb-wood .fretboard-horizontal tr[data-string="G"] td.fb-cell {
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+}
+
+.fb-wood .fretboard-horizontal tr[data-string="D"] td.fb-cell {
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.24);
+}
+
+.fb-wood .fretboard-horizontal tr[data-string="A"] td.fb-cell {
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.28);
+}
+
+.fb-wood .fretboard-horizontal tr[data-string="E"] td.fb-cell {
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.32);
+}
+
+/* nut: the ivory bar the open strings sit behind — the open column doubles as
+   the string labels, so it reads a touch brighter than the fretted notes */
+.fb-wood .fretboard-horizontal tbody td.fb-cell[data-fret="0"] {
+    border-right: 3px solid #e9ddc1;
+    box-shadow: 4px 0 9px -3px rgba(0, 0, 0, 0.85);
+    color: rgba(243, 236, 220, 0.96);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.fb-wood .fretboard-horizontal td.fb-cell[data-fret="12"] {
+    border-right-color: rgba(238, 244, 255, 0.58);
+}
+
+/* neck binding: thin ivory rails along the top and bottom edge of the board */
+.fb-wood .fretboard-horizontal-wrap::before,
+.fb-wood .fretboard-horizontal-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 3;
+    background: linear-gradient(90deg, rgba(233, 221, 193, 0.6), rgba(233, 221, 193, 0.25) 45%, rgba(233, 221, 193, 0.55));
+    pointer-events: none;
+}
+
+.fb-wood .fretboard-horizontal-wrap::before {
+    top: var(--fb-head-h);
+}
+
+.fb-wood .fretboard-horizontal-wrap::after {
+    bottom: 0;
+}
+
+/* --- vertical board: same wood, frets run the other way --- */
+
+.fb-wood .fretboard-vertical tbody {
+    background-color: #3a2417;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 7px),
+        linear-gradient(90deg, #3d2517 0%, #482c1c 50%, #392314 100%);
+}
+
+.fb-wood .fretboard-vertical td.fb-cell {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgba(208, 216, 228, 0.32);
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.18);
+    color: rgba(243, 236, 220, 0.78);
+}
+
+.fb-wood .fretboard-vertical tr[data-fret="0"] td.fb-cell {
+    border-bottom: 3px solid #e9ddc1;
+    box-shadow: 0 -4px 8px -3px rgba(0, 0, 0, 0.85);
+}
+
+.fb-wood .fretboard-vertical .fret-head.is-inlay {
+    color: rgba(233, 221, 193, 0.62);
+}
+
+/* --- inlay dots: horizontal board only, larger, behind the notes --- */
+
+.fb-inlays {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.fb-inlays[hidden] {
+    display: none;
+}
+
+.fb-inlay {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fffdf6 0%, #e7dcc1 48%, #b9a377 100%);
+    box-shadow:
+        0 0 5px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(56, 34, 16, 0.4),
+        inset 0 1px 2px rgba(255, 255, 255, 0.6),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* the 12th-fret pair: two smaller dots stacked around the row centre */
+.fb-inlay--double {
+    width: 10px;
+    height: 10px;
+}
+
+/* --- floating logo menu: top-left button, panel drops below it --- */
+
+.neck-drawer {
+    position: fixed;
+    top: 6px;
+    left: var(--space-sm);
+    z-index: 130;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.neck-fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    margin: 0;
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-accent-dim);
+    border-radius: 50%;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+}
+
+.neck-fab:hover {
+    border-color: var(--color-accent-strong);
+}
+
+.neck-fab:focus-visible {
+    outline: 2px solid var(--layer-color-1);
+    outline-offset: 2px;
+}
+
+.neck-fab[aria-expanded="true"] {
+    background: var(--layer-bg-1);
+    border-color: var(--layer-color-1);
+}
+
+.neck-fab-logo {
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+}
+
+/* The menu follows the button in the DOM and unfolds downwards from it, so
+   Tab walks straight from the logo into the root chips. */
+.neck-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(264px, calc(100vw - 12px));
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding: 10px;
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    transform-origin: top left;
+    animation: neck-menu-in 140ms ease-out;
+}
+
+.neck-menu[hidden] {
+    display: none;
+}
+
+@keyframes neck-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .neck-menu {
+        animation: none;
+    }
+}
+
+.neck-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.neck-menu-title,
+.neck-menu-row-label {
+    font-size: 0.68em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.neck-menu-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.neck-menu-close:hover {
+    color: var(--color-accent-strong);
+    background: var(--color-highlight-bg);
+}
+
+.neck-menu-close:focus-visible {
+    outline: 2px solid var(--layer-color-1);
+    outline-offset: 1px;
+}
+
+.neck-menu .neck-roots {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.neck-root {
+    height: 26px;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--font-sm);
+    font-weight: 600;
+    background: var(--color-bg-chip);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-accent-strong);
+    cursor: pointer;
+}
+
+.neck-root:hover {
+    border-color: var(--color-accent-dim);
+}
+
+.neck-root.is-root-active {
+    background: var(--layer-bg-1);
+    border-color: var(--layer-color-1);
+    color: #141414;
+}
+
+.neck-root.is-root-primary {
+    box-shadow: inset 0 0 0 1px var(--color-accent-strong);
+}
+
+.neck-root:focus-visible {
+    outline: 2px solid var(--layer-color-1);
+    outline-offset: 1px;
+}
+
+.neck-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-border);
+}
+
+.neck-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.neck-app-actions .dock-nav-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 1em;
+    line-height: 1;
+}
+
+.neck-clear,
+.neck-orient,
+.neck-size {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    margin: 0;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--font-xs);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.neck-clear[hidden] {
+    display: none;
+}
+
+.neck-clear:hover,
+.neck-orient:hover,
+.neck-size:hover {
+    background: var(--color-highlight-bg);
+    border-color: var(--color-accent-dim);
+    color: var(--color-accent-strong);
+}
+
+.neck-clear:focus-visible,
+.neck-orient:focus-visible,
+.neck-size:focus-visible {
+    outline: 2px solid var(--layer-color-1);
+    outline-offset: 1px;
+}
+
+.neck-size[aria-pressed="true"],
+.neck-orient[aria-pressed="true"] {
+    background: var(--layer-bg-1);
+    border-color: var(--layer-color-1);
+    color: #141414;
+}
+
+/* --- section stack --- */
+
+#app.sections-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+}
+
+.sect {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--color-bg-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.sect[hidden] {
+    display: none;
+}
+
+/* The bar scrolls with its section and never pins: a sticky bar repainted an
+   opaque strip over whatever slid under it, the neck's top note rows included. */
+.sect .dock-module-bar {
+    gap: 8px;
+    padding: 0 4px 0 10px;
+    cursor: pointer;
+    background: var(--color-bg-panel);
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.sect .dock-module-bar:hover {
+    background: var(--color-highlight-bg);
+}
+
+.sect.is-collapsed .dock-module-bar {
+    border-radius: var(--radius);
+}
+
+.sect .dock-module-label {
+    color: var(--color-accent-strong);
+    letter-spacing: 0.02em;
+}
+
+.sect .dock-module-chevron {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--btn-md);
+    height: var(--btn-md);
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 0.9em;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sect .dock-module-bar:hover .dock-module-chevron {
+    color: var(--color-accent-strong);
+}
+
+/* inset ring: .dock-module-bar has overflow:hidden, an outer ring would clip */
+.sect .dock-module-chevron:focus-visible {
+    outline: 2px solid var(--layer-color-1);
+    outline-offset: -2px;
+}
+
+.sect .dock-module-panel {
+    padding: 8px 10px 10px;
+    overflow-x: auto;
+}
+
+.sect .dock-module-panel[hidden] {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    :root {
+        --fb-head-h: 16px;
+        --fb-row-h: 26px;
+    }
+
+    .site-layout {
+        padding: 3rem var(--space-xs) calc(var(--footer-stack-h) + var(--space-md));
+    }
+
+    .fb-wood .fretboard-horizontal-wrap {
+        min-width: 460px;
+    }
+
+    .fb-inlay {
+        width: 11px;
+        height: 11px;
+    }
+
+    .fb-inlay--double {
+        width: 8px;
+        height: 8px;
+    }
+
+    .neck-drawer {
+        top: 4px;
+        left: var(--space-xs);
+    }
+
+    .neck-fab {
+        width: 36px;
+        height: 36px;
+    }
+
+    .neck-fab-logo {
+        width: 20px;
+        height: 20px;
+    }
+
+    .neck-menu {
+        width: min(240px, calc(100vw - 8px));
+    }
+}
+
+/* --- block settings: layout list --- */
+.block-settings-layout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: var(--space-sm);
+}
+
+.block-settings-action {
+    padding: 3px 8px;
+    margin: 0;
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-accent-strong);
+    font: inherit;
+    font-size: var(--font-xs);
+    cursor: pointer;
+}
+
+.block-settings-action:hover {
+    background: var(--color-highlight-bg);
+}
+
+.block-settings-layout {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.block-settings-layout-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: var(--radius);
+}
+
+.block-settings-layout-row:hover {
+    background: var(--color-highlight-bg);
+}
+
+.block-settings-layout-label {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0;
+    margin: 0;
+    background: none;
+    border: 0;
+    color: var(--color-accent-strong);
+    font: inherit;
+    font-size: var(--font-sm);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.block-settings-layout-state {
+    flex-shrink: 0;
+    min-width: 4.8em;
+    text-align: right;
+    font-size: 0.68em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.block-settings-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--btn-sm);
+    height: var(--btn-sm);
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--font-xs);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.block-settings-icon:hover:not(:disabled) {
+    border-color: var(--color-border);
+    color: var(--color-accent-strong);
+}
+
+.block-settings-icon:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.block-settings-icon[aria-pressed="true"] {
+    color: var(--layer-color-1);
+}
+
+.block-settings-icon:focus-visible,
+.block-settings-action:focus-visible,
+.block-settings-layout-label:focus-visible {
+    outline: 2px solid var(--layer-color-1);
+    outline-offset: 1px;
 }

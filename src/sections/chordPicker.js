@@ -6,7 +6,7 @@ import {
 } from '../music.js';
 import { appendChordChips, getChordContext } from '../chordChip.js';
 import { listPickerChordsAtRoot } from '../chordPickerList.js';
-import { ensureDockChrome, wireDockBarToggle, wireDockExpand, syncChipLayers } from '../dockModule.js';
+import { registerSection, syncChipLayers } from '../sectionStack.js';
 
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
 const STRING_KEYS = ['E1', 'A', 'D', 'G', 'B', 'E2'];
@@ -98,7 +98,7 @@ export function renderChordPicker(hub, chordsJson, notesJson, chordsTheory = {},
     </div>
   `;
 
-  ensureDockChrome(el, 'chords', 'chords');
+  registerSection(el, 'chords');
 
   const summaryEl = el.querySelector('.chord-picker-summary');
   const rootLabel = el.querySelector('.chord-picker-root-label');
@@ -169,9 +169,6 @@ export function renderChordPicker(hub, chordsJson, notesJson, chordsTheory = {},
     summaryEl.textContent = formatCollapsedSummary(displayName, chordsJson, chordsTheory, notesJson, hub);
     updateDiagram(displayName);
   }
-
-  const { setExpanded } = wireDockExpand(el, { bodyClass: 'chord-picker-expanded', moduleId: 'chords' });
-  wireDockBarToggle(el, setExpanded);
 
   hub.subscribe(refreshUI);
   refreshUI();

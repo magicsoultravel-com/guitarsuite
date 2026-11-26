@@ -1,5 +1,5 @@
 import { escapeHtml } from '../utils.js';
-import { ensureDockChrome, wireDockBarToggle, wireDockExpand, syncChipLayers, openFloatingModule, rewireDockModule } from '../dockModule.js';
+import { registerSection, syncChipLayers } from '../sectionStack.js';
 import { appendChordChips, getChordContext } from '../chordChip.js';
 
 function renderChords(chipGrid, chordsList, hub, chordsJson, notesJson, chordsTheory) {
@@ -51,15 +51,10 @@ export function createNowPlayingDrawer(hub, songs, chords, notesJson, songIndex,
     const chipGrid = drawer.querySelector('.now-playing-chords');
     const song = songs[currentIndex];
 
-    if (!song) return { setExpanded: () => {} };
+    if (!song) return;
 
     const chordsList = song.chords.split(' ').filter(Boolean);
     renderChords(chipGrid, chordsList, hub, chords, notesJson, chordsTheory);
-
-    const { setExpanded } = wireDockExpand(drawer, {
-      bodyClass: 'now-playing-expanded',
-      moduleId: 'now-playing',
-    });
 
     prevBtn?.addEventListener('click', (e) => {
       e.preventDefault();
@@ -75,25 +70,18 @@ export function createNowPlayingDrawer(hub, songs, chords, notesJson, songIndex,
       onSongChange?.(next);
     });
 
-    wireDockBarToggle(drawer, setExpanded);
-
-    return { setExpanded };
   }
 
   drawer.innerHTML = buildBar(songs[currentIndex]);
-  ensureDockChrome(drawer, 'now-playing', 'now playing', { expandable: !!songs[currentIndex] });
+  registerSection(drawer, 'now-playing', { collapsible: !!songs[currentIndex] });
   wireBar();
-  rewireDockModule(drawer);
   hub?.subscribe(() => syncChipLayers(hub, drawer));
 
   function updateSong(index) {
     currentIndex = index;
-    const wasExpanded = drawer.classList.contains('is-expanded');
     drawer.innerHTML = buildBar(songs[currentIndex]);
-    ensureDockChrome(drawer, 'now-playing', 'now playing', { expandable: !!songs[currentIndex] });
+    registerSection(drawer, 'now-playing', { collapsible: !!songs[currentIndex] });
     wireBar();
-    rewireDockModule(drawer);
-    if (wasExpanded && songs[currentIndex]) openFloatingModule(drawer);
   }
 
   return { drawer, updateSong, getSongIndex: () => currentIndex };

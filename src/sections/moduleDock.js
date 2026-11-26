@@ -1,44 +1,31 @@
-import { renderRootModule } from './rootModule.js';
+/**
+ * Mounts the section stack. Sections register themselves as they are built;
+ * the stack owns DOM order, collapse state and visibility.
+ */
 import { renderChordPicker } from './chordPicker.js';
-import { renderFretboardDrawer } from './fretboardDrawer.js';
 import { createNowPlayingDrawer } from './songBook.js';
 import { renderToolsDock } from './tools.js';
-import { renderMagicBeatzDock } from './magicBeatz.js';
-import { wrapAsDockModule } from '../dockSection.js';
-import { initDockModules } from '../dockModule.js';
-import { MODULE_ORDER } from '../workspaceLayout.js';
 import { renderChordsAndNotes } from './songChordsNotes.js';
+import { registerSection, wrapAsSection, setSectionSummary, SECTION_ORDER } from '../sectionStack.js';
 
-const TOOL_IDS = new Set(['root', 'chords', 'fretboard', 'now-playing', 'tools', 'magic-beatz']);
+const CONTENT_IDS = new Set([
+  'welcome',
+  'chords-notes',
+  'chords-theory',
+  'scales-modes',
+  'scale-progressions',
+  'genre-theory',
+  'useful-links',
+  'gallery',
+]);
 
-export function renderModuleDock(hub, songs, chords, notes, songIndex, contentModules = {}, theoryContext = {}) {
-  const dock = document.createElement('div');
-  dock.id = 'module-dock';
-  dock.className = 'module-dock';
-
+// No explicit appendChild loop: registerSection -> syncDom places every
+// section in the persisted order, so mount order here is irrelevant.
+export function renderSectionStack(hub, songs, chords, notes, songIndex, contentModules = {}, theoryContext = {}) {
   let currentIndex = songIndex;
-  const wrapped = {};
 
-  function setSongIndex(index, onContentUpdate) {
-    currentIndex = index;
-    const song = songs[currentIndex] ?? null;
-    const url = new URL(location.href);
-    url.searchParams.set('songIndex', index);
-    history.replaceState(null, '', url);
-    nowPlaying.updateSong(index);
-    onContentUpdate?.(song);
-    return song;
-  }
-
-  dock.appendChild(renderRootModule(hub));
-  dock.appendChild(renderChordPicker(
-    hub,
-    chords,
-    notes,
-    theoryContext.chordsTheory,
-    theoryContext.curatedKeys,
-  ).el);
-  dock.appendChild(renderFretboardDrawer(hub, notes));
+  const picker = renderChordPicker(hub, chords, notes, theoryContext.chordsTheory, theoryContext.curatedKeys);
+  registerSection(picker.el, 'chords');
 
   const nowPlaying = createNowPlayingDrawer(
     hub,
@@ -46,71 +33,53 @@ export function renderModuleDock(hub, songs, chords, notes, songIndex, contentMo
     chords,
     notes,
     currentIndex,
-    (index) => setSongIndex(index, theoryContext.onSongChange),
+    (index) => setSongIndex(index),
     theoryContext.chordsTheory,
   );
-  dock.appendChild(nowPlaying.drawer);
-  dock.appendChild(renderToolsDock({
-    chordsJson: chords,
-    notesJson: notes,
-    curatedKeys: theoryContext.curatedKeys,
-  }));
-  dock.appendChild(renderMagicBeatzDock({
-    hub,
-    chordsJson: chords,
-    notesJson: notes,
-    scalesJson: theoryContext.scales || {},
-    curatedKeys: theoryContext.curatedKeys,
-  }));
 
-  for (const id of MODULE_ORDER) {
-    if (TOOL_IDS.has(id)) continue;
+  const toolsEl = renderToolsDock({
+    chordsJson: chords,
+    notesJson: notes,
+    curatedKeys: theoryContext.curatedKeys,
+  });
+  registerSection(toolsEl, 'tools');
+
+  const wrapped = {};
+  for (const id of SECTION_ORDER) {
+    if (!CONTENT_IDS.has(id)) continue;
     const section = contentModules[id];
     if (!section) continue;
-    const mod = wrapAsDockModule(section, { id, label: moduleLabel(id) });
-    if (id === 'chords-notes') mod.id = 'chords-notes-section';
-    wrapped[id] = mod;
-    dock.appendChild(mod);
+    wrapped[id] = wrapAsSection(section, { id });
   }
 
-  document.body.appendChild(dock);
-  document.body.classList.add('has-module-dock');
-  initDockModules(dock);
-
   function updateChordsNotes(song, chordsJson, notesJson) {
-    const mod = wrapped['chords-notes'] || dock.querySelector('[data-dock-id="chords-notes"]');
-    if (!mod) return null;
-    const panel = mod.querySelector('.dock-module-panel');
+    const panel = wrapped['chords-notes']?.querySelector('.dock-module-panel');
     if (!panel) return null;
     const section = renderChordsAndNotes(song, chordsJson, notesJson);
     section.querySelector('h2')?.remove();
     section.classList.remove('section');
     panel.replaceChildren(...section.childNodes);
+    setSectionSummary('chords-notes', song ? `${song.title} · ${song.artist}` : 'no song');
     return section;
   }
 
+  function setSongIndex(index) {
+    currentIndex = index;
+    const song = songs[currentIndex] ?? null;
+    const url = new URL(location.href);
+    url.searchParams.set('songIndex', index);
+    history.replaceState(null, '', url);
+    nowPlaying.updateSong(index);
+    theoryContext.onSongChange?.(index);
+    return song;
+  }
+
   return {
-    dock,
-    wrapped,
     currentSong: songs[currentIndex] ?? null,
     updateChordsNotes,
-    setSongIndex: (index) => setSongIndex(index, theoryContext.onSongChange),
+    setSongIndex,
     getSongIndex: () => nowPlaying.getSongIndex(),
   };
-}
-
-function moduleLabel(id) {
-  const labels = {
-    welcome: 'welcome',
-    'chords-notes': 'chords & notes',
-    'chords-theory': 'chords theory',
-    'scales-modes': 'scales & modes',
-    'scale-progressions': 'scale progressions',
-    'genre-theory': 'genre theory',
-    'useful-links': 'useful links',
-    gallery: 'image carousel',
-  };
-  return labels[id] || id;
 }
 
 export function buildContentSections({

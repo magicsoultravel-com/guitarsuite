@@ -1,6 +1,6 @@
 const SESSION_KEY = 'guitarsuite-session';
-/** Bump when session shape changes; v1 had no version / no musical block. */
-export const SESSION_VERSION = 2;
+/** v3: layout + rail replace the v2 modules/zoom/dockOrders blob. */
+export const SESSION_VERSION = 3;
 
 let sessionActive = false;
 let restoring = false;
@@ -23,7 +23,7 @@ export function isSessionInitialized() {
 function writeSession(data) {
   try {
     localStorage.setItem(SESSION_KEY, JSON.stringify(data));
-  } catch { /* ignore */ }
+  } catch { /* quota / private mode */ }
 }
 
 export function isRestoring() {
@@ -35,34 +35,32 @@ export function setMusicalCollector(fn) {
   musicalCollector = typeof fn === 'function' ? fn : () => ({});
 }
 
-/** Call after the user changes layout (expand, drag, collapse all, etc.). */
-export function touchSession(modules, zoom = null, dockOrders = null) {
+/** Persist the whole session. Called after any user-driven layout change. */
+export function touchSession(layout = null, rail = null) {
   if (restoring) return;
   sessionActive = true;
-  const payload = {
+  writeSession({
     version: SESSION_VERSION,
     initialized: true,
-    modules,
-    zoom,
+    layout,
+    rail,
     musical: musicalCollector(),
     savedAt: Date.now(),
-  };
-  if (dockOrders) payload.dockOrders = dockOrders;
-  writeSession(payload);
+  });
 }
 
 /**
- * @param {(modules: object, zoom: number, dockOrders: object) => void} applyModules
+ * @param {(layout: object|null, rail: object|null, raw: object) => void} applyLayout
  * @param {(musical: object) => void} [applyMusical]
  */
-export function restoreSession(applyModules, applyMusical) {
+export function restoreSession(applyLayout, applyMusical) {
   const data = readRaw();
-  if (!data?.initialized || !data.modules) return;
+  if (!data?.initialized) return;
 
   sessionActive = true;
   restoring = true;
   try {
-    applyModules(data.modules, data.zoom ?? 1, data.dockOrders ?? {});
+    if (typeof applyLayout === 'function') applyLayout(data.layout ?? null, data.rail ?? null, data);
     if (typeof applyMusical === 'function' && data.musical && typeof data.musical === 'object') {
       applyMusical(data.musical);
     }
@@ -71,9 +69,15 @@ export function restoreSession(applyModules, applyMusical) {
   }
 }
 
-export function initSessionPersistence(collectModules, getZoom = () => 1, collectDockOrders = () => ({})) {
-  window.addEventListener('beforeunload', () => {
+/** Backstop flush: pagehide/visibilitychange cover iOS and bfcache. */
+export function initSessionPersistence(collect) {
+  const flush = () => {
     if (!sessionActive && !isSessionInitialized()) return;
-    touchSession(collectModules(), getZoom(), collectDockOrders());
+    collect();
+  };
+  window.addEventListener('beforeunload', flush);
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flush();
   });
 }

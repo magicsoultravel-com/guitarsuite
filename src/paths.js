@@ -11,6 +11,6 @@ export function asset(path) {
   return new URL(clean, document.baseURI).href;
 }
 
-export function page(name) {
+function page(name) {
   return new URL(name, document.baseURI).href;
 }

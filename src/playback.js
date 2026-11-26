@@ -14,7 +14,7 @@ const SOUND_KEY = 'guitarsuite-sound-enabled';
 
 /** Comfortable chord playback register (E3–G5). */
 export const GUITAR_OCTAVE = 4;
-export const GUITAR_OCTAVE_HIGH = 5;
+const GUITAR_OCTAVE_HIGH = 5;
 const PLAY_MIN_MIDI = 52;
 const PLAY_MAX_MIDI = 79;
 
@@ -198,7 +198,7 @@ export function playVoicedChord(variant, notesJson, when) {
   })();
 }
 
-export function playScale(root, steps) {
+function playScale(root, steps) {
   const entries = getScaleNotesWithOctaves(root || DEFAULT_DISPLAY_ROOT, steps, GUITAR_OCTAVE, GUITAR_OCTAVE_HIGH);
   runPitchOctaveSequence(entries, 130);
 }
@@ -260,23 +260,4 @@ export function playScaleByName(name, root, scalesJson) {
   const steps = scalesJson[name]?.steps;
   if (!steps) return;
   playScale(root, steps);
-}
-
-export function playTheoryType(type, root, chordsTheory, chordsJson, notesJson) {
-  const sym = chordsTheory[type]?.short ? root + chordsTheory[type].short.slice(1) : null;
-  if (sym && chordsJson?.[sym]?.variant1 && notesJson) {
-    playVoicedChord(chordsJson[sym].variant1, notesJson);
-    return;
-  }
-  const data = chordsTheory[type];
-  if (!data) return;
-  playChord(getTheoryNotes(root, data.intervals));
-}
-
-export function playTriad(notes, symbol, chordsJson, notesJson) {
-  if (symbol && chordsJson?.[symbol]?.variant1 && notesJson) {
-    playVoicedChord(chordsJson[symbol].variant1, notesJson);
-    return;
-  }
-  playChord(notes);
 }

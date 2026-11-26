@@ -23,18 +23,17 @@ export const SECTIONS = [
   { id: 'genre-theory', label: 'genre theory', summary: 'progressions by genre' },
   { id: 'welcome', label: 'welcome', summary: 'about a guitar suite' },
   { id: 'useful-links', label: 'useful links', summary: 'theory resources' },
-  { id: 'gallery', label: 'gallery', summary: 'image carousel' },
 ];
 
 export const SECTION_ORDER = SECTIONS.map((s) => s.id);
 const META = new Map(SECTIONS.map((s) => [s.id, s]));
 
-export function defaultCollapsed(id) {
+function defaultCollapsed(id) {
   return !(META.get(id)?.open ?? false);
 }
 
 /** Pinned sections lead the stack and survive collapse-all. */
-export function isPinnedSection(id) {
+function isPinnedSection(id) {
   return !!META.get(id)?.pinned;
 }
 
@@ -282,10 +281,6 @@ export function initSectionStack(host, { onChange: handler } = {}) {
   syncDom();
 }
 
-export function getSectionEl(id) {
-  return registry.get(id)?.el || null;
-}
-
 /** Update the one-line summary shown in the collapsed row. */
 export function setSectionSummary(id, text) {
   const sub = registry.get(id)?.el?.querySelector('.dock-module-sub');
@@ -313,10 +308,6 @@ export function setCollapsed(id, collapsed) {
 
 export function toggleSection(id) {
   setCollapsed(id, !isCollapsed(id));
-}
-
-export function expandSection(id) {
-  setCollapsed(id, false);
 }
 
 export function collapseAll() {

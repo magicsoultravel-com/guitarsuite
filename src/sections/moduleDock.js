@@ -16,7 +16,6 @@ const CONTENT_IDS = new Set([
   'scale-progressions',
   'genre-theory',
   'useful-links',
-  'gallery',
 ]);
 
 // No explicit appendChild loop: registerSection -> syncDom places every
@@ -85,7 +84,7 @@ export function renderSectionStack(hub, songs, chords, notes, songIndex, content
 export function buildContentSections({
   songs, songIndex, chords, notes,
   welcomeSection, theorySection, scalesSection, progressionsSection, genreSection,
-  usefulLinksSection, gallerySection,
+  usefulLinksSection,
 }) {
   return {
     welcome: welcomeSection,
@@ -95,6 +94,5 @@ export function buildContentSections({
     'scale-progressions': progressionsSection,
     'genre-theory': genreSection,
     'useful-links': usefulLinksSection,
-    gallery: gallerySection,
   };
 }

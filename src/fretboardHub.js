@@ -317,13 +317,3 @@ export function createFretboardHub(initialRoot = '') {
     },
   };
 }
-
-export function formatLayerSummary(hub) {
-  const labels = hub.getLayers().map((l) => l.chordRef || l.label).filter((l) => l !== 'manual');
-  if (labels.length) return labels.join(' · ');
-  const manual = hub.getLayers().find((l) => l.label === 'manual');
-  if (manual) return [...manual.notes].join(', ');
-  const roots = hub.getRoots();
-  if (roots.length) return `Root ${roots.join(' · ')}`;
-  return 'Root —';
-}

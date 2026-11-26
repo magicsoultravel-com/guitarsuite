@@ -13,7 +13,7 @@ export function getChordContext(hub, chordsJson, notesJson, chordsTheory) {
 }
 
 /** Pick by symbol — same path as the Chord dock module (`chordName`). */
-export function pickChordByName(hub, ctx, name) {
+function pickChordByName(hub, ctx, name) {
   if (!name) return;
   applyChordPick(hub, ctx, makePlayFns(ctx.notesJson), { chordName: name });
 }

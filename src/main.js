@@ -14,7 +14,6 @@ import { renderScaleProgressions } from './sections/scaleProgressions.js';
 import { renderGenreTheory } from './sections/genreTheory.js';
 import { renderUsefulLinks } from './sections/usefulLinks.js';
 import { renderAbout } from './sections/about.js';
-import { renderGallery } from './sections/gallery.js';
 import { renderSelectionFooter } from './sections/selectionFooter.js';
 import { createFretboardHub } from './fretboardHub.js';
 import { initSectionStack, getLayoutState, applyLayoutState, migrateV2Layout } from './sectionStack.js';
@@ -67,7 +66,6 @@ try {
     genres,
     usefulLinks,
     about,
-    galleryManifest,
   ] = await Promise.all([
     fetchJson(asset('data/songs.json')),
     fetchJson(asset('data/notes.json')),
@@ -77,7 +75,6 @@ try {
     fetchJson(asset('data/genre-theory.json')),
     fetchJson(asset('content/useful-links.json')),
     fetchJson(asset('content/about.json')),
-    fetchJson(asset('uploads/gallery/manifest.json')).catch(() => []),
   ]);
 
   const hub = createFretboardHub(initialRoots[0] || '');
@@ -101,7 +98,6 @@ try {
     progressionsSection: renderScaleProgressions(scales),
     genreSection: renderGenreTheory(genres),
     usefulLinksSection: renderUsefulLinks(usefulLinks),
-    gallerySection: renderGallery(galleryManifest),
   });
 
   const sectionStack = renderSectionStack(hub, songs, chords, notes, songIndex, contentSections, {

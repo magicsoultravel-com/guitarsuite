@@ -72,14 +72,14 @@ const sect = (id) => app.querySelector(`[data-sect-id="${id}"]`);
 const panelOpen = (id) => !sect(id).querySelector('.dock-module-panel').hidden;
 const session = () => JSON.parse(window.localStorage.getItem(SESSION_KEY));
 
-const EXPECTED = ['neck', 'chords', 'now-playing', 'chords-notes', 'tools', 'chords-theory', 'scales-modes', 'scale-progressions', 'genre-theory', 'welcome', 'useful-links', 'gallery'];
+const EXPECTED = ['neck', 'chords', 'now-playing', 'chords-notes', 'tools', 'chords-theory', 'scales-modes', 'scale-progressions', 'genre-theory', 'welcome', 'useful-links'];
 
 console.log(`\nsmoke (${MODE})`);
 
 // Interaction checks mutate layout state, so they only run without a seeded session.
 if (MODE === 'default') {
 check('appReady flag set', () => assert.equal(doc.documentElement.dataset.appReady, '1'));
-check('12 sections mounted in default order', () => {
+check(`${EXPECTED.length} sections mounted in default order`, () => {
   assert.deepEqual(sections().map((el) => el.dataset.sectId), EXPECTED);
 });
 check('no legacy containers', () => {
@@ -316,7 +316,7 @@ check('settings layout rows reorder, hide, toggle, reset', () => {
   doc.querySelector('.footer-settings').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   const rows = () => [...doc.querySelectorAll('.block-settings-layout-row')];
   const ids = () => sections().map((el) => el.dataset.sectId);
-  assert.equal(rows().length, 12);
+  assert.equal(rows().length, EXPECTED.length);
   assert.equal(rows()[0].dataset.sectionId, 'neck');
   assert.equal(rows()[0].querySelector('.block-settings-layout-state').textContent, 'open');
 
@@ -407,7 +407,7 @@ if (MODE === 'v2') {
     assert.equal(s.version, 3);
     assert.equal(s.initialized, true);
     assert.deepEqual(s.layout.order.slice(0, 4), ['neck', 'tools', 'chords', 'now-playing']);
-    assert.equal(s.layout.order.length, 12);
+    assert.equal(s.layout.order.length, EXPECTED.length);
     assert.ok(s.rail && typeof s.rail.orientation === 'string');
   });
 }

@@ -267,7 +267,7 @@ export function openBlockSettings() {
   document.addEventListener('keydown', onKeyDown);
 }
 
-export function closeBlockSettings() {
+function closeBlockSettings() {
   if (!overlayEl || overlayEl.hidden) return;
   overlayEl.hidden = true;
   document.body.classList.remove('has-block-settings');

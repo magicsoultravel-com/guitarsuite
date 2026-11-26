@@ -1,4 +1,4 @@
-import { normalizePitch, pitchToIndex } from './music.js';
+import { pitchToIndex } from './music.js';
 
 let audioCtx = null;
 let masterGain = null;
@@ -15,7 +15,7 @@ export function getAudioContext() {
 }
 
 /** Master bus — all voices connect here before destination. */
-export function getMasterBus() {
+function getMasterBus() {
   const ctx = getAudioContext();
   if (!masterGain || masterGain.context !== ctx) {
     masterGain = ctx.createGain();

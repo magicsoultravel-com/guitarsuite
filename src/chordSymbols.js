@@ -55,7 +55,7 @@ const SPELLING_ALIASES = {
   Dsus: 'Dsus4',
 };
 
-export function normalizeChordName(name) {
+function normalizeChordName(name) {
   if (!name) return name;
   return SPELLING_ALIASES[name] || name;
 }

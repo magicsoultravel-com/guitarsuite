@@ -1,5 +1,3 @@
-import { escapeHtml } from '../utils.js';
-
 export function renderChordsTheory() {
   const section = document.createElement('div');
   section.className = 'section';

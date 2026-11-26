@@ -28,11 +28,3 @@ export function renderFooter(container) {
     </div>
   `;
 }
-
-export function autolink(text) {
-  const urlPattern = /\b(?:https?:\/\/|www\.)\S+\b/g;
-  return escapeHtml(text).replace(urlPattern, (url) => {
-    const href = url.startsWith('http') ? url : `https://${url}`;
-    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>`;
-  });
-}

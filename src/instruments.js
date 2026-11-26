@@ -4,23 +4,6 @@
  */
 import { playTick, playPitch } from './audio.js';
 import { normalizePitch } from './music.js';
-export {
-  playKick,
-  playSnare,
-  playClosedHat,
-  playOpenHat,
-  playClap,
-  playTom,
-  playHiTom,
-  playMidTom,
-  playRim,
-  playCowbell,
-  playShaker,
-  playRide,
-  playCrash,
-  playBassSub,
-  playKeysPluck,
-} from './magicBeatz/voices.js';
 
 export function playMetronomeClick(accent = false, when) {
   playTick(accent, when);
@@ -29,7 +12,7 @@ export function playMetronomeClick(accent = false, when) {
 /**
  * @param {{ pitch: string, octave?: number, when?: number, duration?: number }} opts
  */
-export function playTone({ pitch, octave = 4, when, duration = 1.2 }) {
+function playTone({ pitch, octave = 4, when, duration = 1.2 }) {
   const p = normalizePitch(pitch);
   if (!p) return;
   playPitch(p, octave, when, duration);

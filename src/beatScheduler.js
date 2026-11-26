@@ -79,16 +79,3 @@ export function createTransport({ getBpm, getBeatsPerMeasure, onBeat }) {
     stop,
   };
 }
-
-/** @deprecated use createTransport — kept as alias for older call sites */
-export function createBeatScheduler({ getIntervalMs, getBeatsPerMeasure, onBeat }) {
-  return createTransport({
-    getBpm: () => {
-      const ms = getIntervalMs?.();
-      if (!ms || ms <= 0) return 0;
-      return 60000 / ms;
-    },
-    getBeatsPerMeasure,
-    onBeat: (beat, beats, when) => onBeat(beat, beats, when),
-  });
-}

@@ -1,13 +1,13 @@
 import { CHROMATIC, getRoot, musicalSort, normalizePitch } from './music.js';
 import { THEORY_SUFFIX } from './chordVoicings.js';
 
-export function theoryChordNamesAtRoot(root, chordsJson) {
+function theoryChordNamesAtRoot(root, chordsJson) {
   return Object.values(THEORY_SUFFIX)
     .map((suffix) => root + suffix)
     .filter((name) => chordsJson[name]?.variant1);
 }
 
-export function resolveStoredChordRoot(name, data) {
+function resolveStoredChordRoot(name, data) {
   const fromData = normalizePitch(data?.root);
   if (fromData && CHROMATIC.includes(fromData)) return fromData;
   return normalizePitch(getRoot(name.split('/')[0]));

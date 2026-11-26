@@ -126,7 +126,7 @@ function symbol(rootNote, suffix) {
   return rootNote + suffix;
 }
 
-const existing = JSON.parse(readFileSync(join(rootDir, 'assets/chords.json'), 'utf8'));
+const existing = JSON.parse(readFileSync(join(rootDir, 'public/data/chords.json'), 'utf8'));
 let added = 0;
 
 for (const rootNote of CHROMATIC) {
@@ -150,5 +150,5 @@ for (const rootNote of CHROMATIC) {
 if (existing.Cmaj7) existing.Cmaj7.root = 'C';
 if (existing.A7) existing.A7.type = '7';
 
-writeFileSync(join(rootDir, 'assets/chords.json'), `${JSON.stringify(existing, null, 4)}\n`);
+writeFileSync(join(rootDir, 'public/data/chords.json'), `${JSON.stringify(existing, null, 4)}\n`);
 console.log(`Added ${added} chords. Total: ${Object.keys(existing).length}`);

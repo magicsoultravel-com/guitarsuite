@@ -43,14 +43,14 @@ export function getVoicedChord(variant, notesJson) {
   return voiced;
 }
 
-export function symbolFromTheory(theoryType, root, chordsTheory) {
+function symbolFromTheory(theoryType, root, chordsTheory) {
   if (!root) return null;
   const data = chordsTheory?.[theoryType];
   if (!data?.short) return null;
   return root + data.short.slice(1);
 }
 
-export function resolveChord(opts) {
+function resolveChord(opts) {
   const { root, chordsJson, notesJson, chordsTheory, chordName, theoryType, symbol, fallbackNotes } = opts;
 
   if (chordName) {
@@ -162,7 +162,7 @@ function layerMatches(layer, resolved, theoryType) {
   return layer.label === resolved.label || layer.chordRef === resolved.chordRef;
 }
 
-export function toggleResolvedChord(hub, resolved, ctx, playFns) {
+function toggleResolvedChord(hub, resolved, ctx, playFns) {
   if (!resolved) return;
 
   const { theoryType = null } = ctx;

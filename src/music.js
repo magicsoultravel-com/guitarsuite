@@ -1,6 +1,6 @@
 import { escapeHtml } from './utils.js';
 
-export const MUSICAL_ORDER = [
+const MUSICAL_ORDER = [
   'C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb',
   'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B',
 ];
@@ -86,10 +86,6 @@ export function getChordNotes(chordShape, notesJson) {
     if (note) notes.push(normalizePitch(note));
   }
   return [...new Set(notes)];
-}
-
-export function getNoteName(rootNumber, interval) {
-  return CHROMATIC[(rootNumber + interval) % 12];
 }
 
 export function getTheoryNotes(root, intervalsStr) {
@@ -184,7 +180,7 @@ export function getDiatonicTriads(root, steps) {
   });
 }
 
-export function findTriadByRoman(triads, numeral) {
+function findTriadByRoman(triads, numeral) {
   return triads.find((t) => t.roman === numeral) || null;
 }
 

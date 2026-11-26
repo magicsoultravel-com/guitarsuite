@@ -142,7 +142,7 @@ export function initFretboardInteractive(hub, notesJson, chordsJson) {
   updateFretboardDisplay();
 }
 
-export function updateActiveMarkers(hub) {
+function updateActiveMarkers(hub) {
   document.querySelectorAll('.fb-selectable').forEach((el) => {
     el.classList.remove('fb-active', 'fb-active-1', 'fb-active-2', 'fb-active-3');
   });

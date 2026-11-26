@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const root = path.join(__dirname, '..', 'assets');
+const root = path.join(__dirname, '..', 'public', 'data');
 const songs = JSON.parse(fs.readFileSync(path.join(root, 'songs.json'), 'utf8'));
 const chords = JSON.parse(fs.readFileSync(path.join(root, 'chords.json'), 'utf8'));
 const keys = new Set(Object.keys(chords));

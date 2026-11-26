@@ -1,6 +1,6 @@
 const SESSION_KEY = 'guitarsuite-session';
 /** v3: layout + rail replace the v2 modules/zoom/dockOrders blob. */
-export const SESSION_VERSION = 3;
+const SESSION_VERSION = 3;
 
 let sessionActive = false;
 let restoring = false;
@@ -16,7 +16,7 @@ function readRaw() {
   }
 }
 
-export function isSessionInitialized() {
+function isSessionInitialized() {
   return readRaw()?.initialized === true;
 }
 

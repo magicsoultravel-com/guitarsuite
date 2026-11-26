@@ -3162,6 +3162,60 @@ hr {
     color: var(--color-muted);
 }
 
+.block-settings-drag {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: var(--btn-sm);
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    font: inherit;
+    font-size: var(--font-xs);
+    line-height: 1;
+    opacity: 0.6;
+    cursor: grab;
+    touch-action: none;
+}
+
+/* six-dot grip, drawn so it never depends on a font glyph */
+.block-settings-drag::before {
+    content: '';
+    width: 8px;
+    height: 12px;
+    background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.2px);
+    background-size: 4px 4px;
+    background-repeat: repeat;
+}
+
+.block-settings-layout-row:hover .block-settings-drag {
+    color: var(--color-accent-strong);
+    opacity: 1;
+}
+
+.block-settings-drag:active,
+.block-settings-layout-row.is-dragging .block-settings-drag {
+    color: var(--color-accent-strong);
+    opacity: 1;
+    cursor: grabbing;
+}
+
+.block-settings-layout-row.is-dragging {
+    position: relative;
+    z-index: 1;
+    background: var(--color-highlight-bg);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.block-settings-layout.is-dragging-list {
+    user-select: none;
+}
+
 .block-settings-icon {
     flex-shrink: 0;
     display: inline-flex;
@@ -3181,14 +3235,9 @@ hr {
     cursor: pointer;
 }
 
-.block-settings-icon:hover:not(:disabled) {
+.block-settings-icon:hover {
     border-color: var(--color-border);
     color: var(--color-accent-strong);
-}
-
-.block-settings-icon:disabled {
-    opacity: 0.3;
-    cursor: default;
 }
 
 .block-settings-icon[aria-pressed="true"] {
@@ -3196,6 +3245,7 @@ hr {
 }
 
 .block-settings-icon:focus-visible,
+.block-settings-drag:focus-visible,
 .block-settings-action:focus-visible,
 .block-settings-layout-label:focus-visible {
     outline: 2px solid var(--layer-color-1);

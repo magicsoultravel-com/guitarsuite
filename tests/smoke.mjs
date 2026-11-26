@@ -317,11 +317,48 @@ check('settings layout rows reorder, hide, toggle, reset', () => {
   assert.equal(rows()[0].dataset.sectionId, 'neck');
   assert.equal(rows()[0].querySelector('.block-settings-layout-state').textContent, 'open');
 
-  rows()[0].querySelector('[data-act="down"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  // Reordering lives on the grip: drag with a pointer, arrow keys from the keyboard.
+  const grip = (i) => rows()[i].querySelector('.block-settings-drag');
+  const pressKey = (el, key) => el.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }));
+  assert.ok(grip(0), 'each row needs a drag grip');
+  assert.equal(rows()[0].querySelector('[data-act="up"], [data-act="down"]'), null, 'up/down buttons are gone');
+  assert.equal(grip(0).querySelector('.block-settings-drag-icon, span, svg'), null, 'grip is drawn in CSS');
+
+  pressKey(grip(0), 'ArrowDown');
   assert.deepEqual(ids().slice(0, 2), ['chords', 'neck']);
   assert.equal(rows()[0].dataset.sectionId, 'chords');
+  assert.equal(doc.activeElement, grip(1), 'focus follows the moved row');
 
-  rows()[1].querySelector('[data-act="up"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  pressKey(grip(1), 'ArrowUp');
+  assert.deepEqual(ids(), EXPECTED);
+  assert.equal(rows()[0].dataset.sectionId, 'neck');
+  assert.equal(doc.activeElement, grip(0), 'focus follows the moved row back');
+
+  // Pointer drag: rows report geometry so the follow-the-pointer math is exercised.
+  rows().forEach((row, i) => {
+    row.getBoundingClientRect = () => ({
+      top: i * 30, bottom: i * 30 + 30, height: 30,
+      left: 0, right: 0, width: 0, x: 0, y: i * 30, toJSON: () => ({}),
+    });
+  });
+  const dragged = rows()[0];
+  grip(0).dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true, pointerId: 7, clientY: 15 }));
+  assert.equal(dragged.classList.contains('is-dragging'), true, 'row lifts while dragging');
+  assert.equal(doc.querySelector('.block-settings-layout').classList.contains('is-dragging-list'), true);
+  window.dispatchEvent(new window.PointerEvent('pointermove', { pointerId: 7, clientY: 200 }));
+  assert.notEqual(rows()[0], dragged, 'row follows the pointer');
+  window.dispatchEvent(new window.PointerEvent('pointerup', { pointerId: 7, clientY: 200 }));
+  assert.equal(dragged.classList.contains('is-dragging'), false, 'drag state cleared on drop');
+  assert.equal(doc.querySelector('.block-settings-layout').classList.contains('is-dragging-list'), false);
+  assert.ok(ids().indexOf('neck') > 0, 'neck committed further down the stack');
+  assert.deepEqual(session().layout.order, ids(), 'drag order persisted');
+
+  // The click the browser fires right after a drop must not press a control.
+  rows().find((r) => r.dataset.sectionId === 'chords')
+    .querySelector('[data-act="hide"]')
+    .dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  assert.equal(sect('chords').hidden, false, 'drag swallows the trailing click');
+  doc.querySelector('[data-layout-action="reset"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
   assert.deepEqual(ids(), EXPECTED);
 
   const row = () => rows().find((r) => r.dataset.sectionId === 'useful-links');
